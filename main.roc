@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: UPL-1.0
+# Copyright (c) 2026 Simon Redding
+app [main!] {
+    cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+    parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/7.0.0/AQYo9jyEyvvZDqbburZzjF2v1H2Ei1PSsipXYeQypWyh.tar.zst",
+}
+
+import cli.Stdout
+import cli.Stderr
+import cli.OsStr
+import Day01
+
+main! = |args| {
+    match args.map_try(OsStr.to_str_try)? {
+        ["1"] => Day01.run!()
+        a => Stdout.line!("invalid args: ${Str.inspect(a)}")
+    }
+}
