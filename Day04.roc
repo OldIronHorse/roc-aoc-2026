@@ -12,14 +12,11 @@ Day04 := {}.{
             .collect!()
             .map_try(|line| (barcode).parse_str(line?))?
         instructions = barcodes.map_try(|bc|
-                shortest_for(bc)
-                    .len()
-                    |> Ok
+                shortest_for(bc) |> Ok
             )?.sum()
         _ = Stdout.line!("Day 04, part 1:${instructions.to_str()}")
         ins = barcodes.join()
             |> shortest_for()
-            .len()
         Stdout.line!("Day 04, part 2:${ins.to_str()}")
     }
 }
@@ -48,33 +45,49 @@ print = |bc, length|
         .join()
         .take_first(length)
 
-shortest_for : Barcode -> Barcode
+shortest_for : Barcode -> U64
 shortest_for = |target| {
-    do = |candidates| {
-        if candidates.is_empty()
-            crash "no candidates"
-        else {
-            match candidates.find_first(|c| makes(c, target)) {
-                Ok(bc) => bc
-                Err(NotFound) => {
-                    candidates.keep_if(
-                        |cs| cs.len() < target.len()
-                            and cs.map2(target, |c, t| t == c).all(|b| b)
-                    ).fold(
-                        [],
-                        |cs, candidate|
-                            [Red, Orange, Yellow, Green, Blue, Violet]
-                                .fold(
-                                    [],
-                                    |css, c| css.append(candidate.append(c))
-                                ).concat(cs)
-                    ) |> do()
+    (1..=target.len()).iter()
+        |> List.from_iter()
+        .fold_until(
+            target.len(),
+            |tl, chunk_size|
+                match target.concat(List.repeat(Any, tl.mod_by(chunk_size)))
+                    .chunks_of(chunk_size) {
+                        [first, .. as rest] =>
+                            match rest.fold_try(
+                                    first,
+                                    |merged, chunk|
+                                        merge(merged, chunk)
+                                ) {
+                                    Ok(m) => Break(m.len())
+                                    _ => Continue(tl)
+                                }
+                        _ => crash "unreachable"
                 }
-            }
-        }
-    }
+        )
+}
 
-    do([[Red], [Orange], [Yellow], [Green], [Blue], [Violet]])
+merge : Barcode, Barcode -> Try(Barcode, _)
+merge = |base, other| {
+    do = |b, o, merged|
+        match (b, o) {
+            ([], []) => Ok(merged)
+            (_, []) => Ok(merged.concat(b))
+            ([], _) => Err(MergeeTooLong)
+            ([bc, .. as rb], [oc, .. as ro]) if bc == oc =>
+                do(rb, ro, merged.append(
+                    match (bc, oc) {
+                        (Any, Any) => Any
+                        (Any, c) => c
+                        (c, Any) => c
+                        _ => bc
+                    }
+                ))
+            _ => Err(Unmergable)
+        }
+
+    do(base, other, [])
 }
 
 makes : Barcode, Barcode -> Bool
@@ -137,18 +150,18 @@ expect Assert.equal(
     print([Colour.Violet, Red], 3)
 )
 
-expect Assert.equal([Red], shortest_for([Red, Red, Red]))
+expect Assert.equal(1, shortest_for([Red, Red, Red]))
 expect Assert.equal(
-    [Violet, Red],
+    2,
     shortest_for([Any, Red, Violet])
 )
 expect Assert.equal(
-    [Red, Yellow, Blue],
+    3,
     shortest_for([Red, Yellow, Blue, Red, Yellow, Blue, Red, Yellow, Blue])
 )
 expect Assert.equal(
     5,
-    shortest_for([Orange, Any, Any, Violet, Any, Any, Any, Yellow]).len()
+    shortest_for([Orange, Any, Any, Violet, Any, Any, Any, Yellow])
 )
 
 expect Assert.true(makes([Violet, Red], [Any, Red, Violet]))
