@@ -3,7 +3,6 @@ import cli.File
 import cli.Path
 import cli.Stdout
 import Assert
-import Combinatorics exposing [combinations]
 
 Day04 := {}.{
     run! = || {
