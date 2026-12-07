@@ -12,7 +12,9 @@ Day05 := {}.{
             Number(7), Octal, Divide(2),
         ]
         ans = accessible_numbers(3, buttons).to_list().sum()
-        Stdout.line!("Day 05, part 1: ${ans.to_str()}")
+        _ = Stdout.line!("Day 05, part 1: ${ans.to_str()}")?
+        ans2 = all_accessible_numbers(buttons).to_list().sum()
+        Stdout.line!("Day 05, part 2: ${ans2.to_str()}")
     }
 }
 
@@ -21,8 +23,8 @@ Button : [
 ]
 
 press : U64, Button -> U64
-press = |scr, button|
-    match button {
+press = |scr, button| {
+    res = match button {
         Number(n) => scr * 10 + n
         Times(n) => scr * n
         Divide(n) => scr / n
@@ -37,6 +39,11 @@ press = |scr, button|
                 |> from_decimal_digits()
         Backspace => scr / 10
     }
+    if res < 10000
+        res
+    else
+        scr
+}
 
 to_base_digits : U64, U64 -> List(U64)
 to_base_digits = |number, base| {
@@ -68,6 +75,17 @@ accessible_numbers = |presses, buttons| {
     do(0, presses, Set.single(0))
 }
 
+all_accessible_numbers : List(Button) -> Set(U64)
+all_accessible_numbers = |buttons| {
+    do = |n, numbers|
+        if numbers.contains(n)
+            numbers
+        else
+            buttons.fold(numbers.insert(n), |ns, b| do(press(n, b), ns))
+
+    do(0, Set.empty())
+}
+
 # tests
 
 expect Assert.equal(9, press(0, Number(9)))
@@ -91,6 +109,15 @@ expect Assert.equal(
 expect Assert.equal(
     4268,
     accessible_numbers(3, [
+        Number(9), Times(9), Divide(2), Swap(1, 9), Octal, Backspace,
+    ]).to_list().sum()
+)
+
+expect Assert.equal(8192, press(8192, Times(2)))
+
+expect Assert.equal(
+    35332647,
+    all_accessible_numbers([
         Number(9), Times(9), Divide(2), Swap(1, 9), Octal, Backspace,
     ]).to_list().sum()
 )
