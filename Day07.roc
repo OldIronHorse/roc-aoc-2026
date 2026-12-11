@@ -17,7 +17,10 @@ Day07 := {}.{
                 }
             )?
         shovel = locations.get("SHOVEL")?.location(locations)?
-        Stdout.line!("Day 07, part 1: ${Str.inspect(shovel)}")
+        _ = Stdout.line!("Day 07, part 1: ${Str.inspect(shovel)}")?
+        dbg locations.get("X")
+        x = locations.get("X")?.location(locations)?
+        Stdout.line!("Day 07, part 2: ${Str.inspect(x)}")
     }
 }
 
@@ -39,6 +42,9 @@ Location := [
                 { x: x2, y: y2 } = ls.get(loc2)?.location(ls)?
                 Ok({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 })
             }
+            #TODO: if the ls.get fails try a reverse lookup
+            # i.e. loc1 between loc and loc2
+            # or loc1 is +x,-y from loc
         }
 
     is_eq = |this, that|
