@@ -43,6 +43,11 @@ Euclid := {}. {
         minus = |lhs, rhs|
             Vector.{ x: lhs.x - rhs.x, y: lhs.y - rhs.y }
 
+        div_by_scalar : Vector(a), a -> Vector(a)
+            where [ a.div_by : a, a -> a ]
+        div_by_scalar = |{ x, y }, d|
+            Vector.{ x: x / d, y: y / d }
+
         to_hash = |this, hasher|
             hasher |> this.x.to_hash() |> this.y.to_hash()
 
@@ -123,3 +128,5 @@ expect Assert.equal(
     Vector.make(-2, -1),
     Vector.make(2, 1).rotate_left().rotate_left()
 )
+
+expect Assert.equal(Vector.make(2, 3), Vector.make(4, 6).div_by_scalar(2))

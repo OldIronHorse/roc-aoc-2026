@@ -18,6 +18,7 @@ import Day07
 import Day08
 import Day09
 import Day10
+import Day11
 
 main! = |args| {
     match args.map_try(OsStr.to_str_try)? {
@@ -31,6 +32,7 @@ main! = |args| {
         ["8"] => Day08.run!()
         ["9"] => Day09.run!()
         ["10"] => Day10.run!()
+        ["11"] => Day11.run!()
         a => Stdout.line!("invalid args: ${Str.inspect(a)}")
     }
 }
